@@ -1,0 +1,5 @@
+const CACHE='money-split-shell-31-preview-1';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('money-split-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.mode!=='navigate'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).catch(()=>new Response('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px system-ui;padding:32px"><h1>Chưa có mạng</h1><p>Money Split cần kết nối để xem dữ liệu và ghi nhận giao dịch. Dữ liệu trên máy chủ không bị xóa.</p><button onclick="location.reload()">Thử lại</button>',{headers:{'Content-Type':'text/html; charset=utf-8'}}))) });
